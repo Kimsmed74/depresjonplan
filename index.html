@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Depresjonplan</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(to bottom right, #f0fdf4, #ffffff, #f0f9ff);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 36px;
+            color: #1f2937;
+            margin: 20px 0;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            border: 2px solid #d1fae5;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .stat-card .number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #059669;
+        }
+        
+        .stat-card .label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 8px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 15px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, #10b981, #059669);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        
+        .btn-secondary {
+            background: white;
+            border: 2px solid #d1fae5;
+            color: #059669;
+            font-weight: bold;
+        }
+        
+        .btn-secondary:hover {
+            background: #f0fdf4;
+        }
+        
+        .form-container {
+            background: white;
+            border: 2px solid #d1fae5;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            display: none;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .form-container.show {
+            display: block;
+        }
+        
+        .form-container h2 {
+            margin-bottom: 20px;
+            color: #1f2937;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #374151;
+            font-size: 14px;
+        }
+        
+        .form-group input[type="text"],
+        .form-group input[type="date"],
+        .form-group input[type="time"],
+        .form-group input[type="number"],
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        
+        .form-group input[type="range"] {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .form-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .slider-value {
+            text-align: center;
+            font-weight: bold;
+            color: #059669;
+        }
+        
+        .history {
+            background: white;
+            border: 2px solid #d1fae5;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .history h2 {
+            margin-bottom: 20px;
+            color: #1f2937;
+        }
+        
+        .history-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .history-item {
+            background: linear-gradient(to right, #f0fdf4, #f0f9ff);
+            border-left: 4px solid #10b981;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+        }
+        
+        .history-date {
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+        
+        .history-stats {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+        
+        .history-badge {
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+        
+        .badge-sleep {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .badge-energy {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .badge-mood {
+            background: #dcfce7;
+            color: #166534;
+        }
+        
+        .footer {
+            background: linear-gradient(to right, #d1fae5, #bfdbfe);
+            border: 2px solid #10b981;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .footer p {
+            color: #1f2937;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div style="font-size: 40px;">❤️ ⚡</div>
+            <h1>Depresjonplan</h1>
+            <p>6-måneders helse-tracking - En dag av gangen 💪</p>
+        </div>
+        
+        <!-- Stats -->
+        <div class="stats" id="stats">
+            <div class="stat-card">
+                <div class="number" id="totalDays">0</div>
+                <div class="label">Dager fulgt</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="avgSleep">0h</div>
+                <div class="label">Snitt søvn</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="avgEnergy">0/10</div>
+                <div class="label">Snitt energi</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="avgGuilt">0/10</div>
+                <div class="label">Snitt skyld</div>
+            </div>
+        </div>
+        
+        <!-- Buttons -->
+        <div class="button-group">
+            <button class="btn btn-primary" onclick="toggleForm()">+ Legg til dag</button>
+            <button class="btn btn-secondary" id="lastBtn" style="display: none;">✓ Sist</button>
+        </div>
+        
+        <!-- Form -->
+        <div class="form-container" id="formContainer">
+            <h2>Daglig innfylling</h2>
+            <form onsubmit="saveEntry(event)">
+                
+                <div class="form-group">
+                    <label>Dato</label>
+                    <input type="date" id="date" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Timer søvn</label>
+                        <input type="number" id="sleepHours" step="0.5" min="0" max="12" placeholder="f.eks 7" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Søvn-kvalitet: <span id="sleepQualityValue">5</span>/10</label>
+                        <input type="range" id="sleepQuality" min="1" max="10" value="5" onchange="updateSliderValue('sleepQuality')">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>La meg ned</label>
+                        <input type="time" id="bedtime" value="23:00">
+                    </div>
+                    <div class="form-group">
+                        <label>Stod opp</label>
+                        <input type="time" id="wakeTime" value="07:00">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>PC-læring timer</label>
+                        <input type="number" id="pcHours" step="0.5" min="0" max="12" placeholder="f.eks 5" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Frustrering: <span id="pcFrustrationValue">5</span>/10</label>
+                        <input type="range" id="pcFrustration" min="1" max="10" value="5" onchange="updateSliderValue('pcFrustration')">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Hund-turer</label>
+                        <input type="number" id="dogWalks" min="0" max="10" placeholder="f.eks 3" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Annen aktivitet</label>
+                        <input type="text" id="otherActivity" placeholder="f.eks streching">
+                    </div>
+                </div>
+                
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label>Energi: <span id="energyValue">5</span>/10</label>
+                        <input type="range" id="energy" min="1" max="10" value="5" onchange="updateSliderValue('energy')">
+                    </div>
+                    <div class="form-group">
+                        <label>Humør: <span id="moodValue">5</span>/10</label>
+                        <input type="range" id="mood" min="1" max="10" value="5" onchange="updateSliderValue('mood')">
+                    </div>
+                    <div class="form-group">
+                        <label>Skyld: <span id="guiltValue">5</span>/10</label>
+                        <input type="range" id="guilt" min="1" max="10" value="5" onchange="updateSliderValue('guilt')">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Hva gikk bra i dag?</label>
+                    <input type="text" id="whatWentWell" placeholder="f.eks Stod opp på tid">
+                </div>
+                
+                <div class="form-group">
+                    <label>Notater</label>
+                    <textarea id="notes" rows="2" placeholder="Valgfritt..."></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">✓ Lagre dag</button>
+            </form>
+        </div>
+        
+        <!-- History -->
+        <div class="history" id="historyContainer" style="display: none;">
+            <h2>Historikk (<span id="historyCount">0</span> dager)</h2>
+            <div class="history-list" id="historyList"></div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p>💪 Du klarer dette!</p>
+            <p>En dag av gangen. Et søvn av gangen. En liten aktivitet av gangen.</p>
+            <p style="font-size: 12px; margin-top: 10px;">Data lagres automatisk på din enhet</p>
+        </div>
+    </div>
+    
+    <script>
+        // Set today's date as default
+        document.getElementById('date').valueAsDate = new Date();
+        
+        // Load data from localStorage
+        let entries = JSON.parse(localStorage.getItem('depresjonEntries')) || [];
+        
+        function toggleForm() {
+            const form = document.getElementById('formContainer');
+            form.classList.toggle('show');
+            const btn = event.target;
+            btn.textContent = form.classList.contains('show') ? '✕ Lukk' : '+ Legg til dag';
+        }
+        
+        function updateSliderValue(id) {
+            const valueId = id + 'Value';
+            document.getElementById(valueId).textContent = document.getElementById(id).value;
+        }
+        
+        function saveEntry(event) {
+            event.preventDefault();
+            
+            const entry = {
+                id: Date.now(),
+                date: document.getElementById('date').value,
+                sleepHours: parseFloat(document.getElementById('sleepHours').value),
+                sleepQuality: parseInt(document.getElementById('sleepQuality').value),
+                bedtime: document.getElementById('bedtime').value,
+                wakeTime: document.getElementById('wakeTime').value,
+                pcHours: parseFloat(document.getElementById('pcHours').value),
+                pcFrustration: parseInt(document.getElementById('pcFrustration').value),
+                dogWalks: parseInt(document.getElementById('dogWalks').value),
+                otherActivity: document.getElementById('otherActivity').value,
+                energy: parseInt(document.getElementById('energy').value),
+                mood: parseInt(document.getElementById('mood').value),
+                guilt: parseInt(document.getElementById('guilt').value),
+                whatWentWell: document.getElementById('whatWentWell').value,
+                notes: document.getElementById('notes').value
+            };
+            
+            entries.push(entry);
+            localStorage.setItem('depresjonEntries', JSON.stringify(entries));
+            
+            // Reset form
+            document.getElementById('formContainer').classList.remove('show');
+            document.querySelector('.btn-primary').textContent = '+ Legg til dag';
+            event.target.reset();
+            document.getElementById('date').valueAsDate = new Date();
+            
+            // Update display
+            updateStats();
+            updateHistory();
+            
+            alert('✓ Dag lagret!');
+        }
+        
+        function updateStats() {
+            const totalDays = entries.length;
+            const avgSleep = entries.length > 0 
+                ? (entries.reduce((sum, e) => sum + e.sleepHours, 0) / entries.length).toFixed(1)
+                : 0;
+            const avgEnergy = entries.length > 0
+                ? Math.round(entries.reduce((sum, e) => sum + e.energy, 0) / entries.length)
+                : 0;
+            const avgGuilt = entries.length > 0
+                ? Math.round(entries.reduce((sum, e) => sum + e.guilt, 0) / entries.length)
+                : 0;
+            
+            document.getElementById('totalDays').textContent = totalDays;
+            document.getElementById('avgSleep').textContent = avgSleep + 'h';
+            document.getElementById('avgEnergy').textContent = avgEnergy + '/10';
+            document.getElementById('avgGuilt').textContent = avgGuilt + '/10';
+            
+            if (entries.length > 0) {
+                document.getElementById('lastBtn').style.display = 'block';
+            }
+        }
+        
+        function updateHistory() {
+            const historyContainer = document.getElementById('historyContainer');
+            const historyList = document.getElementById('historyList');
+            
+            if (entries.length === 0) {
+                historyContainer.style.display = 'none';
+                return;
+            }
+            
+            historyContainer.style.display = 'block';
+            document.getElementById('historyCount').textContent = entries.length;
+            
+            historyList.innerHTML = [...entries].reverse().map(entry => `
+                <div class="history-item">
+                    <div class="history-date">${new Date(entry.date).toLocaleDateString('no-NO', { weekday: 'short', month: 'short', day: 'numeric' })}</div>
+                    <div class="history-stats">
+                        <span class="history-badge badge-sleep">😴 ${entry.sleepHours}h</span>
+                        <span class="history-badge badge-energy">⚡ ${entry.energy}/10</span>
+                        <span class="history-badge badge-mood">😊 ${entry.mood}/10</span>
+                    </div>
+                    ${entry.whatWentWell ? `<div style="font-size: 14px; color: #166534; margin-bottom: 8px;">✓ ${entry.whatWentWell}</div>` : ''}
+                    <div style="font-size: 12px; color: #666;">
+                        📚 PC: ${entry.pcHours}h | 🐕 Turer: ${entry.dogWalks}<br>
+                        ⏰ ${entry.bedtime} → ${entry.wakeTime}
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Initial load
+        updateStats();
+        updateHistory();
+    </script>
+</body>
+</html>
+```
+
+---
+
+**Nå gjør du dette:**
+
+1. **Gå til GitHub** (github.com)
+2. **Lag nytt repository** (klikk "+ New")
+3. **Navn:** `depresjonplan`
+4. **Public** ✅
+5. **Create repository**
+6. **Klikk "Add file" → "Create new file"**
+7. **Filnavn:** `index.html`
+8. **Lim inn hele koden over** ↑
+9. **Klikk "Commit"**
+10. **Gå til Settings → Pages**
+11. **Branch: main → Save**
+12. **Vent 1-2 minutter**
+13. **Du får en lenke:**
+```
+    https://dittbrukernavn.github.io/depresjonplan/
